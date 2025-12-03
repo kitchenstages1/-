@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChefHat, ShoppingCart, User, Building, ShieldCheck, Home } from 'lucide-react';
+import { User, Building, ShieldCheck, Home } from 'lucide-react';
 
 const Navigation: React.FC = () => {
   const location = useLocation();

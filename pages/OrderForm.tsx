@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useStore } from '../store';
 import { MeasurementType, MaterialType, OrderStatus } from '../types';
 import { MOCK_APPLIANCES, MOCK_COUNTERTOPS } from '../constants';
 import { useNavigate } from 'react-router-dom';
-import { Upload, Calendar, Send, CheckCircle, Plus } from 'lucide-react';
+import { Upload, Calendar, Send, CheckCircle, Plus, Trash2 } from 'lucide-react';
 
 const OrderForm: React.FC = () => {
   const { addOrder } = useStore();
@@ -25,6 +25,21 @@ const OrderForm: React.FC = () => {
   const [selectedAppliances, setSelectedAppliances] = useState<string[]>([]);
   const [selectedCountertop, setSelectedCountertop] = useState<string>('');
 
+  // Load drafts from Catalog selection
+  useEffect(() => {
+    // Load Appliances
+    const draftAppliances = JSON.parse(localStorage.getItem('kitchen_app_draft_appliances') || '[]');
+    if (draftAppliances.length > 0) {
+        setSelectedAppliances(prev => Array.from(new Set([...prev, ...draftAppliances])));
+    }
+
+    // Load Countertop
+    const draftCountertop = localStorage.getItem('kitchen_app_draft_countertop');
+    if (draftCountertop) {
+        setSelectedCountertop(draftCountertop);
+    }
+  }, []);
+
   const toggleAppliance = (id: string) => {
     setSelectedAppliances(prev => 
       prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
@@ -37,7 +52,6 @@ const OrderForm: React.FC = () => {
           const app = MOCK_APPLIANCES.find(a => a.id === id);
           if(app) total += app.price;
       });
-      // Note: Countertops usually priced per meter, this is just a base estimation or ignore for now as we don't know meters
       return total;
   };
 
@@ -59,9 +73,15 @@ const OrderForm: React.FC = () => {
       
       addOrder(newOrder);
       setLoading(false);
-      // Redirect to customer dashboard simulation login
-      alert(`تم إرسال الطلب بنجاح! رقم طلبك هو ${newOrder.id}. يرجى تسجيل الدخول برقم الجوال لمتابعته.`);
-      navigate('/customer-login');
+      
+      // Clear drafts
+      localStorage.removeItem('kitchen_app_draft_appliances');
+      localStorage.removeItem('kitchen_app_draft_countertop');
+      
+      alert(`تم إرسال الطلب بنجاح! رقم طلبك هو ${newOrder.id}.`);
+      
+      // Redirect to customer dashboard with phone state for auto-login convenience
+      navigate('/customer-login', { state: { phone: formData.phone } });
     }, 1500);
   };
 
@@ -202,7 +222,18 @@ const OrderForm: React.FC = () => {
                     <span className="bg-brand-brown w-2 h-8 rounded-full ml-3"></span>
                     3. اختر الأجهزة (اختياري)
                 </div>
-                <span className="text-sm font-normal text-gray-500">تم اختيار: {selectedAppliances.length}</span>
+                <div className="flex items-center gap-3">
+                   {selectedAppliances.length > 0 && (
+                     <button 
+                       type="button" 
+                       onClick={() => setSelectedAppliances([])} 
+                       className="text-xs text-red-500 flex items-center hover:underline"
+                     >
+                        <Trash2 size={14} className="ml-1"/> مسح الكل
+                     </button>
+                   )}
+                   <span className="text-sm font-normal text-gray-500 bg-gray-100 px-3 py-1 rounded-full">تم اختيار: {selectedAppliances.length}</span>
+                </div>
              </h3>
              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {MOCK_APPLIANCES.map((app) => (
@@ -219,18 +250,21 @@ const OrderForm: React.FC = () => {
                              <p className="text-xs text-gray-500 mt-1">{app.price} ر.س</p>
                         </div>
                         {selectedAppliances.includes(app.id) && (
-                            <div className="absolute top-2 left-2 bg-primary-500 text-white rounded-full p-1">
+                            <div className="absolute top-2 left-2 bg-primary-500 text-white rounded-full p-1 shadow-md">
                                 <CheckCircle size={16} />
                             </div>
                         )}
                         {!selectedAppliances.includes(app.id) && (
-                            <div className="absolute top-2 left-2 bg-white/80 rounded-full p-1 opacity-0 group-hover:opacity-100 transition">
+                            <div className="absolute top-2 left-2 bg-white/80 rounded-full p-1 opacity-0 group-hover:opacity-100 transition shadow-sm">
                                 <Plus size={16} />
                             </div>
                         )}
                     </div>
                 ))}
              </div>
+             <p className="mt-4 text-sm text-gray-500">
+                💡 يمكنك تصفح المزيد من التفاصيل في <a href="#/appliances" className="text-primary-600 underline">كتالوج الأجهزة</a> وإضافتها هنا تلقائياً.
+             </p>
           </section>
 
            {/* Section 4: Countertops (New) */}
@@ -254,13 +288,16 @@ const OrderForm: React.FC = () => {
                              <p className="text-xs text-gray-500 mt-1">{cnt.pricePerMeter} ر.س / متر</p>
                         </div>
                          {selectedCountertop === cnt.id && (
-                            <div className="absolute top-2 left-2 bg-primary-500 text-white rounded-full p-1">
+                            <div className="absolute top-2 left-2 bg-primary-500 text-white rounded-full p-1 shadow-md">
                                 <CheckCircle size={16} />
                             </div>
                         )}
                     </div>
                 ))}
              </div>
+             <p className="mt-4 text-sm text-gray-500">
+                💡 يمكنك تصفح المزيد من التفاصيل في <a href="#/countertops" className="text-primary-600 underline">كتالوج الأسطح</a>.
+             </p>
           </section>
 
           {/* Section 5: Files & Notes */}

@@ -1,13 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useStore } from '../store';
 import { Order, OrderStatus } from '../types';
 import { MOCK_APPLIANCES, MOCK_COUNTERTOPS } from '../constants';
 import { Search, FileText, Package, LayoutDashboard, DollarSign, ShoppingBag, Layers } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 
 const CustomerDashboard: React.FC = () => {
   const [phone, setPhone] = useState('');
   const [loggedIn, setLoggedIn] = useState(false);
   const { orders, offers, vendors } = useStore();
+  const location = useLocation();
+
+  // Auto-login if directed from OrderForm
+  useEffect(() => {
+    if (location.state?.phone) {
+      setPhone(location.state.phone);
+      setLoggedIn(true);
+    }
+  }, [location]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,7 +126,7 @@ const CustomerDashboard: React.FC = () => {
                                             const app = MOCK_APPLIANCES.find(a => a.id === appId);
                                             return app ? (
                                                 <div key={appId} className="flex items-center bg-gray-50 rounded-lg p-2 border">
-                                                    <img src={app.image} className="w-8 h-8 rounded object-cover ml-2" />
+                                                    <img src={app.image} className="w-8 h-8 rounded object-cover ml-2" alt={app.name} />
                                                     <span className="text-sm font-medium">{app.name}</span>
                                                 </div>
                                             ) : null;
@@ -129,7 +139,7 @@ const CustomerDashboard: React.FC = () => {
                                 <div>
                                     <h4 className="text-sm text-gray-500 mb-3 font-bold">السطح:</h4>
                                     <div className="flex items-center bg-gray-50 rounded-lg p-2 border w-fit">
-                                        <img src={selectedCountertop.image} className="w-10 h-10 rounded object-cover ml-2" />
+                                        <img src={selectedCountertop.image} className="w-10 h-10 rounded object-cover ml-2" alt={selectedCountertop.name} />
                                         <div>
                                             <span className="text-sm font-bold block">{selectedCountertop.name}</span>
                                             <span className="text-xs text-gray-500">{selectedCountertop.type}</span>
