@@ -1,15 +1,65 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { MOCK_APPLIANCES, MOCK_COUNTERTOPS } from '../constants';
-import { ShoppingCart, Check, ArrowLeft, X, CheckCircle2 } from 'lucide-react';
+import { ShoppingCart, Check, ArrowLeft, X, CheckCircle2, Search, Filter, ArrowUpDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export const ApplianceCatalog: React.FC = () => {
   const navigate = useNavigate();
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterType, setFilterType] = useState('all');
+  const [sortOption, setSortOption] = useState('default');
+
+  // Mapping English types to Arabic labels
+  const typeLabels: Record<string, string> = {
+    fridge: 'ثلاجات',
+    oven: 'أفران',
+    hood: 'شفاطات',
+    microwave: 'ميكروويف',
+    dishwasher: 'غسالات صحون'
+  };
+
+  // Filter and Sort Logic
+  const filteredAppliances = useMemo(() => {
+    let result = [...MOCK_APPLIANCES];
+
+    // 1. Filter by Type
+    if (filterType !== 'all') {
+      result = result.filter(app => app.type === filterType);
+    }
+
+    // 2. Filter by Search Term (Name or Specs)
+    if (searchTerm) {
+      const lowerTerm = searchTerm.toLowerCase();
+      result = result.filter(app => 
+        app.name.toLowerCase().includes(lowerTerm) || 
+        app.specs.toLowerCase().includes(lowerTerm)
+      );
+    }
+
+    // 3. Sort
+    if (sortOption === 'price-asc') {
+      result.sort((a, b) => a.price - b.price);
+    } else if (sortOption === 'price-desc') {
+      result.sort((a, b) => b.price - a.price);
+    } else if (sortOption === 'name-asc') {
+      result.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+    }
+
+    return result;
+  }, [filterType, searchTerm, sortOption]);
 
   const handleAddToOrder = (appId: string, appName: string) => {
-    // Get existing draft
     const storageKey = 'kitchen_app_draft_appliances';
-    const existing: string[] = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    let existing: string[] = [];
+    
+    try {
+      const stored = localStorage.getItem(storageKey);
+      existing = stored ? JSON.parse(stored) : [];
+      if (!Array.isArray(existing)) existing = [];
+    } catch (e) {
+      console.error("Error reading draft appliances", e);
+      existing = [];
+    }
     
     if (!existing.includes(appId)) {
       existing.push(appId);
@@ -23,34 +73,111 @@ export const ApplianceCatalog: React.FC = () => {
 
   return (
     <div className="container mx-auto px-4 py-10">
-      <h1 className="text-3xl font-bold mb-8 text-gray-800">كتالوج الأجهزة</h1>
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {MOCK_APPLIANCES.map(app => (
-          <div key={app.id} className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition group flex flex-col">
-            <div className="h-48 overflow-hidden relative">
-               <img src={app.image} alt={app.name} className="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
-            </div>
-            <div className="p-4 flex-grow flex flex-col">
-              <div className="flex justify-between items-start mb-2">
-                <h3 className="font-bold text-gray-800 line-clamp-2 h-12">{app.name}</h3>
-                <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded whitespace-nowrap">{app.type}</span>
-              </div>
-              <p className="text-sm text-gray-500 mb-4 flex-grow line-clamp-3">{app.specs}</p>
-              <div className="flex justify-between items-center mt-auto pt-3 border-t border-gray-100">
-                 <span className="font-bold text-primary-600">{app.price} ر.س</span>
-                 <button 
-                    onClick={() => handleAddToOrder(app.id, app.name)}
-                    className="flex items-center gap-2 px-3 py-2 bg-primary-600 text-white text-sm rounded-full hover:bg-primary-700 transition shadow-md hover:shadow-lg" 
-                    title="أضف للطلب"
-                 >
-                    <span>إضافة للطلب</span>
-                    <ShoppingCart size={16} />
-                 </button>
-              </div>
-            </div>
-          </div>
-        ))}
+      <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+        <div>
+           <h1 className="text-3xl font-bold text-gray-800">كتالوج الأجهزة</h1>
+           <p className="text-gray-500 mt-1">تصفح أحدث الأجهزة الكهربائية المعتمدة لمطبخك</p>
+        </div>
       </div>
+
+      {/* Control Bar (Search, Filter, Sort) */}
+      <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-8 sticky top-20 z-20">
+        <div className="flex flex-col md:flex-row gap-4 justify-between">
+          
+          {/* Search Input */}
+          <div className="relative flex-grow max-w-lg">
+            <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <input 
+              type="text" 
+              placeholder="ابحث عن جهاز (مثال: فرن إيطالي، ثلاجة...)" 
+              className="w-full pr-10 pl-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-primary-500 outline-none transition bg-gray-50 focus:bg-white"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+
+          <div className="flex gap-3 overflow-x-auto pb-2 md:pb-0">
+             {/* Type Filter */}
+             <div className="relative min-w-[150px]">
+                <Filter className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 pointer-events-none" />
+                <select 
+                  className="w-full pr-9 pl-4 py-2.5 border rounded-lg appearance-none bg-white focus:ring-2 focus:ring-primary-500 outline-none cursor-pointer text-sm font-medium text-gray-700"
+                  value={filterType}
+                  onChange={(e) => setFilterType(e.target.value)}
+                >
+                  <option value="all">جميع الأقسام</option>
+                  {Object.entries(typeLabels).map(([key, label]) => (
+                    <option key={key} value={key}>{label}</option>
+                  ))}
+                </select>
+             </div>
+
+             {/* Sort Dropdown */}
+             <div className="relative min-w-[170px]">
+                <ArrowUpDown className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 pointer-events-none" />
+                <select 
+                  className="w-full pr-9 pl-4 py-2.5 border rounded-lg appearance-none bg-white focus:ring-2 focus:ring-primary-500 outline-none cursor-pointer text-sm font-medium text-gray-700"
+                  value={sortOption}
+                  onChange={(e) => setSortOption(e.target.value)}
+                >
+                  <option value="default">الترتيب الافتراضي</option>
+                  <option value="price-asc">السعر: الأقل أولاً</option>
+                  <option value="price-desc">السعر: الأعلى أولاً</option>
+                  <option value="name-asc">الاسم: أ - ي</option>
+                </select>
+             </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Grid Display */}
+      {filteredAppliances.length === 0 ? (
+        <div className="text-center py-20 bg-gray-50 rounded-xl border border-dashed flex flex-col items-center">
+          <Search className="h-12 w-12 text-gray-300 mb-4" />
+          <p className="text-gray-500 text-lg font-medium">لا توجد نتائج تطابق بحثك.</p>
+          <button 
+            onClick={() => {setSearchTerm(''); setFilterType('all');}}
+            className="mt-4 text-primary-600 font-bold hover:underline"
+          >
+            إعادة تعيين الفلاتر
+          </button>
+        </div>
+      ) : (
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {filteredAppliances.map(app => (
+            <div key={app.id} className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition group flex flex-col border border-gray-100">
+              <div className="h-52 overflow-hidden relative bg-gray-100">
+                 <img src={app.image} alt={app.name} className="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
+                 <div className="absolute top-3 left-3">
+                    <span className="text-xs font-bold bg-white/90 backdrop-blur text-gray-800 px-3 py-1 rounded-full shadow-sm border border-gray-100">
+                      {typeLabels[app.type] || app.type}
+                    </span>
+                 </div>
+              </div>
+              <div className="p-4 flex-grow flex flex-col">
+                <div className="mb-2">
+                  <h3 className="font-bold text-gray-800 line-clamp-2 h-12 hover:text-primary-600 transition leading-snug">{app.name}</h3>
+                </div>
+                <p className="text-sm text-gray-500 mb-4 flex-grow line-clamp-3 bg-gray-50 p-2 rounded">{app.specs}</p>
+                <div className="flex justify-between items-center mt-auto pt-4 border-t border-gray-100">
+                   <div className="flex flex-col">
+                      <span className="text-xs text-gray-400">السعر التقريبي</span>
+                      <span className="font-bold text-xl text-primary-600">{app.price.toLocaleString()} <span className="text-xs font-normal text-gray-500">ر.س</span></span>
+                   </div>
+                   <button 
+                      onClick={() => handleAddToOrder(app.id, app.name)}
+                      className="flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-sm rounded-lg hover:bg-brand-green transition shadow-md hover:shadow-lg transform active:scale-95 font-medium" 
+                      title="أضف للطلب"
+                   >
+                      <span>إضافة</span>
+                      <ShoppingCart size={16} />
+                   </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

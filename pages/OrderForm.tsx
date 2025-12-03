@@ -27,10 +27,15 @@ const OrderForm: React.FC = () => {
 
   // Load drafts from Catalog selection
   useEffect(() => {
-    // Load Appliances
-    const draftAppliances = JSON.parse(localStorage.getItem('kitchen_app_draft_appliances') || '[]');
-    if (draftAppliances.length > 0) {
+    // Load Appliances safely
+    try {
+      const storedApps = localStorage.getItem('kitchen_app_draft_appliances');
+      const draftAppliances = storedApps ? JSON.parse(storedApps) : [];
+      if (Array.isArray(draftAppliances) && draftAppliances.length > 0) {
         setSelectedAppliances(prev => Array.from(new Set([...prev, ...draftAppliances])));
+      }
+    } catch (e) {
+      console.error("Failed to load draft appliances", e);
     }
 
     // Load Countertop

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Calculator, ShieldCheck, ShoppingBag, PenTool, HardHat, ClipboardCheck, Layout, FileText, Settings, Layers, UserCheck } from 'lucide-react';
+import { ArrowLeft, Calculator, ShieldCheck, ShoppingBag, PenTool, HardHat, ClipboardCheck, Layout, FileText, Settings, Layers, UserCheck, MessageCircle } from 'lucide-react';
 
 const LandingPage: React.FC = () => {
   const features = [
@@ -89,7 +89,7 @@ const LandingPage: React.FC = () => {
                 1
               </div>
               <h3 className="text-xl font-bold mb-3">قدم طلبك</h3>
-              <p className="text-gray-600 max-w-xs mx-auto">ارفع مقاساتك أو اطلب فني، واختر المواد والأجهزة التي تناسبك.</p>
+              <p className="text-gray-600 max-w-xs mx-auto">ارفع قياساتك، اختر المواد، وحدد الأجهزة والأسطح التي تحتاجها.</p>
             </div>
 
             {/* Step 2 */}
@@ -97,8 +97,8 @@ const LandingPage: React.FC = () => {
               <div className="w-24 h-24 bg-white border-4 border-brand-yellow text-brand-yellow rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-6 shadow-lg">
                 2
               </div>
-              <h3 className="text-xl font-bold mb-3">قارن العروض</h3>
-              <p className="text-gray-600 max-w-xs mx-auto">تصلك عروض أسعار وتصاميم من معارض معتمدة، قارن واختر الأنسب.</p>
+              <h3 className="text-xl font-bold mb-3">اختر العرض الأفضل</h3>
+              <p className="text-gray-600 max-w-xs mx-auto">تصلك عدة عروض أسعار من معارض معتمدة، قارن بينها واختر الأنسب.</p>
             </div>
 
             {/* Step 3 */}
@@ -107,44 +107,47 @@ const LandingPage: React.FC = () => {
                 3
               </div>
               <h3 className="text-xl font-bold mb-3">التنفيذ والضمان</h3>
-              <p className="text-gray-600 max-w-xs mx-auto">تابع مراحل التنفيذ عبر المنصة مع ضمان كامل على العمل.</p>
+              <p className="text-gray-600 max-w-xs mx-auto">يتم التنفيذ تحت إشرافنا، مع ضمان شامل وفحص فني نهائي.</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Features Section (Why Choose Us) */}
+      {/* Why Choose Us Section */}
       <section className="py-20 bg-gray-50">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900">لماذا تختار منصة مراحل؟</h2>
-            <div className="w-20 h-1 bg-brand-green mx-auto mt-4 rounded-full"></div>
+             <h2 className="text-3xl md:text-4xl font-bold text-gray-900">لماذا تختار منصة مراحل؟</h2>
           </div>
-
+          
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {features.map((feature, idx) => (
-              <div key={idx} className="bg-white p-8 rounded-2xl shadow-sm hover:shadow-md transition border border-gray-100 flex flex-col items-center text-center">
-                <div className="mb-4 p-3 bg-gray-50 rounded-full">
-                  {feature.icon}
-                </div>
-                <h3 className="text-xl font-bold text-gray-800 mb-2">{feature.title}</h3>
-                <p className="text-gray-600 leading-relaxed">{feature.desc}</p>
+              <div key={idx} className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition flex flex-col items-center text-center">
+                 <div className="mb-6 p-4 bg-gray-50 rounded-full">
+                    {feature.icon}
+                 </div>
+                 <h3 className="text-xl font-bold text-gray-800 mb-3">{feature.title}</h3>
+                 <p className="text-gray-600">{feature.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="bg-primary-600 py-16 px-4 text-center">
-        <div className="container mx-auto">
-          <h2 className="text-3xl font-bold text-white mb-6">جاهز لبدء تصميم مطبخ أحلامك؟</h2>
-          <Link 
-            to="/order" 
-            className="inline-block bg-white text-brand-green font-bold py-4 px-12 rounded-xl shadow-lg hover:bg-gray-100 transition transform hover:-translate-y-1"
-          >
-            ابدأ رحلتك الآن
-          </Link>
+      {/* Contact CTA Section */}
+      <section className="py-16 bg-brand-green text-white">
+        <div className="container mx-auto px-4 text-center">
+           <h2 className="text-3xl font-bold mb-4">لديك استفسار أو تحتاج مساعدة؟</h2>
+           <p className="text-primary-100 mb-8 text-lg">فريق الدعم الفني جاهز للإجابة على جميع استفساراتك عبر الواتساب.</p>
+           <a 
+             href="https://wa.me/966501128486" 
+             target="_blank" 
+             rel="noreferrer"
+             className="inline-flex items-center bg-white text-brand-green font-bold py-3 px-8 rounded-full hover:bg-gray-100 transition shadow-lg transform hover:scale-105"
+           >
+             <MessageCircle className="ml-2 w-5 h-5" />
+             تحدث معنا عبر الواتساب
+           </a>
         </div>
       </section>
     </div>

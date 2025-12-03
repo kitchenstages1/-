@@ -70,6 +70,12 @@ export const useStore = () => {
     setStorage(STORAGE_KEYS.OFFERS, newOffers);
   };
 
+  const deleteOffer = (offerId: string) => {
+    const newOffers = offers.filter(o => o.id !== offerId);
+    setOffers(newOffers);
+    setStorage(STORAGE_KEYS.OFFERS, newOffers);
+  };
+
   const getOffersForOrder = (orderId: string) => {
     return offers.filter(o => o.orderId === orderId);
   };
@@ -89,6 +95,7 @@ export const useStore = () => {
     addOrder,
     updateOrderStatus,
     addOffer,
+    deleteOffer,
     getOffersForOrder,
     getVendorByCR,
     getVendorById
